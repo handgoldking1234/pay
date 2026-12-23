@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>행사 정산 계산기</title>
+<meta name="description" content="행사 매출, 작가 비율, 지급일을 넣으면 작가 실수령액과 순수익을 계산해 주는 정산 계산기">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1614);--ink:light-dark(#10201d,#e8f1ee);--sub:light-dark(#4c5f5a,#a3b8b2);--line:light-dark(#cbd6d2,#2c403b);--field:light-dark(#f3f7f5,#14231f);--deep:#00463c;--lime:#e6f5c8;--coral:light-dark(#c23a26,#ff8b78);--btn:light-dark(#00463c,#e6f5c8);--onbtn:light-dark(#fff,#00352d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:28px max(5vw,16px)}.in{max-width:1040px;margin:auto}
+h1,h2{line-height:1.2;margin:0}h1{font-size:22px}h2{font-size:20px;margin-bottom:14px}
+b.n,.n{font-family:"Inter Tight","Noto Sans KR",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.two{display:grid;gap:32px}@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
+button:focus-visible,input:focus-visible,label:focus-within:has(input[type=radio]:focus-visible){outline:3px solid #ff6f59;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#fff}.top p{margin:0;color:var(--lime);font-size:14px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;margin-top:20px}
+.big .n{display:block;font-size:clamp(25px,7vw,46px);line-height:1.15}
+.big small{display:block;font-size:14px;color:var(--lime)}
+</style>
+<header class="band top"><div class="in">
+<h1>행사 정산 계산기</h1>
+<div class="big" aria-live="polite" aria-atomic="true">
+<div><p>작가 1인 실수령</p><span class="n" id="oPer"></span><small id="oTot"></small></div>
+<div><p>우리 세후 순수익</p><span class="n" id="oPost"></span><small id="oPre"></small></div>
+</div></div></header>
+<style>
+.f{margin-bottom:16px}.f>label,.f>span,legend{display:block;font-size:14px;font-weight:500;margin-bottom:5px;padding:0}
+input:not([type=radio]){width:100%;height:46px;font:500 17px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:0 12px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+fieldset{border:0;padding:0;margin:0 0 16px}.seg{display:flex;gap:8px}
+.seg label{flex:1;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:15px;text-align:center}
+.seg input{position:absolute;opacity:0;width:1px}.seg label:has(:checked){background:var(--btn);color:var(--onbtn);border-color:var(--btn);font-weight:700}
+button{min-height:44px;font:500 15px "Noto Sans KR",sans-serif;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:0 16px;cursor:pointer}
+.q{display:flex;gap:8px;margin-top:8px}.q button{flex:1;padding:0}
+.note{font-size:14px;color:var(--sub);margin:5px 0 0}.err{color:var(--coral);font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+tr.s td{font-weight:700;border-bottom:2px solid var(--ink)}.t+.t{margin-top:30px}
+#msg{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:16px;margin:0 0 12px;font:inherit;font-size:15px;overflow-wrap:anywhere}
+.go{width:100%;background:var(--btn);color:var(--onbtn);border-color:var(--btn);font-weight:700;min-height:50px}
+</style>
+<main class="band"><div class="in">
+<div class="two">
+<section>
+<h2>입력</h2>
+<p class="note" id="sample" style="margin:-8px 0 14px">처음 보이는 금액은 예시예요. 바꾸면 바로 다시 계산돼요.</p>
+<div class="f"><label for="name">행사명 (선택)</label><input id="name" placeholder="예: 12월 송년 행사" autocomplete="off"></div>
+<div class="f"><label for="rev">총 매출, 인력·진행분 (원)</label><input id="rev" class="m" inputmode="numeric" value="1,000,000"></div>
+<fieldset><legend>입력한 매출의 부가세</legend><div class="seg">
+<label><input type="radio" name="vat" id="vatEx" checked>별도 (공급가)</label><label><input type="radio" name="vat" id="vatIn">포함</label></div></fieldset>
+<div class="g">
+<div class="f"><label for="ratio">작가 비율 (%)</label><input id="ratio" inputmode="decimal" value="60"></div>
+<div class="f"><label for="cnt">작가 인원 (명)</label><input id="cnt" inputmode="numeric" value="2"></div></div>
+<div class="q" style="margin:-6px 0 16px"><button type="button" data-r="50">50%</button><button type="button" data-r="60">60%</button><button type="button" data-r="70">70%</button></div>
+<div class="f"><label for="date">작가 지급일</label><input id="date" type="date"><p class="note" id="rateNote"></p></div>
+<div class="g g3">
+<div class="f"><label for="kq">키트 수량</label><input id="kq" class="m" inputmode="numeric" value="0"></div>
+<div class="f"><label for="kp">판매 단가</label><input id="kp" class="m" inputmode="numeric" value="0"></div>
+<div class="f"><label for="kc">원가 단가</label><input id="kc" class="m" inputmode="numeric" value="0"></div></div>
+<div class="g">
+<div class="f"><label for="ad">광고비 (원)</label><input id="ad" class="m" inputmode="numeric" value="0"></div>
+<div class="f"><label for="it">추정 종소세 (%)</label><input id="it" inputmode="decimal" value="6.6"></div></div>
+<p class="err" id="err" role="alert"></p>
+<button type="button" id="reset">처음 값으로</button>
+</section>
+<section>
+<h2>계산 내역</h2>
+<table class="t" id="t1"></table><table class="t" id="t2"></table>
+<p class="note" id="vatNote" style="margin-top:14px"></p>
+</section>
+</div>
+<section style="margin-top:40px">
+<h2>카톡 복사용 요약</h2>
+<fieldset><legend>받는 사람</legend><div class="seg"><label><input type="radio" name="to" id="toA" checked>작가에게 (수익 숨김)</label><label><input type="radio" name="to" id="toU">우리끼리 (전체)</label></div></fieldset>
+<p id="msg"></p>
+<button type="button" class="go" id="copy">복사하기</button>
+</section>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='settle-v1';
+const num=i=>parseFloat($(i).value.replace(/,/g,''))||0;
+const won=n=>(n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('ko-KR')+'원';
+const ids=['name','rev','ratio','cnt','date','kq','kp','kc','ad','it'],rad=['vatEx','vatIn','toA','toU'];
+const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const def=Object.fromEntries(ids.map(i=>[i,$(i).value]));def.date=today;
+const comma=e=>{const s=e.value.replace(/[^\d]/g,'');e.value=s?Number(s).toLocaleString('ko-KR'):''};
+const cut=n=>Math.floor((n+1e-6)/10)*10;
+function calc(){
+  const inc=$('vatIn').checked,sup=x=>inc?Math.round(x/1.1):x;
+  const ratio=num('ratio'),n=Math.floor(num('cnt')),date=$('date').value,it=num('it');
+  const bad=ratio<0||ratio>100?'작가 비율은 0~100 사이로 넣어 주세요.':n<1?'작가 인원은 1명 이상이어야 해요.':!date?'지급일을 넣어 주세요. 원천세율이 지급일로 정해져요.':'';
+  $('err').textContent=bad;
+  if(bad){for(const i of['oPer','oPost'])$(i).textContent='–';for(const i of['oTot','oPre','rateNote','vatNote','msg'])$(i).textContent='';$('t1').innerHTML=$('t2').innerHTML='';return}
+  const y27=date>='2027-01-01',p=y27?2:3,rate=y27?'2.2%':'3.3%';
+  const rev=sup(num('rev')),per=Math.floor(rev*ratio/100+1e-6),pool=per*n>0?Math.floor(per/n):0;
+  const inT=cut(pool*p/100),loc=cut(inT/10),tax=inT+loc,net=pool-tax,paid=pool*n;
+  const fee=rev-paid,ks=sup(num('kq')*num('kp')),kc=num('kq')*num('kc'),kit=ks-kc,ad=num('ad');
+  const pre=fee+kit-ad,est=Math.round(Math.max(0,pre)*it/100),post=pre-est,total=rev+ks,vat=inc?num('rev')+num('kq')*num('kp')-total:Math.round(total*.1);
+  $('oPer').textContent=won(net);$('oTot').textContent=`${n}명 합계 ${won(net*n)}`;
+  $('oPost').textContent=won(post);$('oPre').textContent=`세전 ${won(pre)}`;
+  $('rateNote').textContent=`${y27?'2027년 이후':'2026년까지'} 지급분, 원천세 ${rate} 적용`;
+  const row=([a,b,s])=>`<tr${s?' class="s"':''}><td>${a}</td><td class="n">${b}</td></tr>`;
+  const R=Math.round(ratio*100)/100,F=Math.round((100-ratio)*100)/100,I=Math.round(it*100)/100;
+  $('t1').innerHTML=[['작가 1인 세전 (매출 '+R+'% ÷ '+n+'명)',won(pool)],['소득세 '+p+'%',won(-inT)],['지방소득세 0.'+p+'%',won(-loc)],['작가 1인 실수령',won(net),1],['원천세 신고·납부할 합계',won(tax*n)],['작가 합계 실수령',won(net*n),1]].map(row).join('');
+  $('t2').innerHTML=[['운영 수수료 '+F+'%',won(fee)],...(ks||kc?[['키트 매출 - 원가',won(kit)]]:[]),['광고비',won(-ad)],['세전 순수익',won(pre),1],['추정 종소세 '+I+'% (참고)',won(-est)],['세후 순수익',won(post),1]].map(row).join('');
+  $('vatNote').textContent=inc?`부가세 포함 금액에서 ${won(vat)}을 빼고 공급가 ${won(total)}으로 계산했어요.`:`부가세 별도 기준이에요. 고객 청구액은 공급가 ${won(total)} + 부가세 ${won(vat)} = ${won(total+vat)}이에요.`;
+  const t=$('name').value.trim(),ds=date.split('-').map(Number).join('.'),L=[`[${t||'행사'} 정산 안내]`];
+  if($('toA').checked)L.push('',`지급일: ${ds}`,`정산금(세전): ${won(pool)}`,`원천세 ${rate}: ${won(-tax)}`,`실수령액: ${won(net)}`,'','수고 많으셨습니다. 감사합니다!');
+  else{L[0]=`[${t||'행사'} 정산 요약]`;L.push('',`매출(공급가): ${won(total)}`,`부가세: ${won(vat)} (${inc?'포함':'별도'})`,'',`■ 작가 ${n}명 (${R}%)`,`1인 세전: ${won(pool)}`,`1인 원천세 ${rate}: ${won(-tax)}`,`1인 실수령: ${won(net)}`,`합계 실수령: ${won(net*n)}`,`지급일: ${ds}`,'','■ 우리 수익',`운영 수수료: ${won(fee)}`);
+    if(ks||kc)L.push(`키트 차익: ${won(kit)}`);if(ad)L.push(`광고비: ${won(-ad)}`);
+    L.push(`세전 순수익: ${won(pre)}`,`추정 종소세 ${I}%: ${won(-est)}`,`세후 순수익: ${won(post)}`)}
+  $('msg').textContent=L.join('\n');
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([ids.map(i=>$(i).value),rad.map(i=>$(i).checked)]))}catch(e){}}
+$('date').value=today;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ids.forEach((i,k)=>{if(i!=='date')$(i).value=s[0][k]??def[i]});rad.forEach((i,k)=>$(i).checked=s[1][k])}}catch(e){}
+document.addEventListener('input',e=>{if(e.target.classList.contains('m'))comma(e.target);calc();save()});
+document.addEventListener('click',e=>{const r=e.target.dataset?.r;if(r){$('ratio').value=r;$('ratio').dispatchEvent(new Event('input',{bubbles:true}))}});
+$('reset').onclick=()=>{ids.forEach(i=>$(i).value=def[i]);$('vatEx').checked=$('toA').checked=true;calc();save()};
+$('copy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText($('msg').textContent)}catch(e){ok=0;getSelection().selectAllChildren($('msg'))}
+  $('copy').textContent=ok?'복사했어요':'글을 선택했어요. 길게 눌러 복사해 주세요';setTimeout(()=>$('copy').textContent='복사하기',2500)};
+calc();
+}
+</script>
+</body>
+</html>
