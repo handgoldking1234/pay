@@ -5,85 +5,99 @@
 <title>행사 정산 계산기</title>
 <meta name="description" content="행사 매출, 작가 비율, 지급일을 넣으면 작가 실수령액과 순수익을 계산해 주는 정산 계산기">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1614);--ink:light-dark(#10201d,#e8f1ee);--sub:light-dark(#4c5f5a,#a3b8b2);--line:light-dark(#cbd6d2,#2c403b);--field:light-dark(#f3f7f5,#14231f);--deep:#00463c;--lime:#e6f5c8;--coral:light-dark(#c23a26,#ff8b78);--btn:light-dark(#00463c,#e6f5c8);--onbtn:light-dark(#fff,#00352d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#121212;--sub:#5e5752;--line:#e7e2dd;--field:#f7f4f2;--card:#f3f0ee;--dark:#121212;--brand:#ffc800;--err:#c4353a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
-.band{padding:28px max(5vw,16px)}.in{max-width:1040px;margin:auto}
-h1,h2{line-height:1.2;margin:0}h1{font-size:22px}h2{font-size:20px;margin-bottom:14px}
-b.n,.n{font-family:"Inter Tight","Noto Sans KR",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
-.two{display:grid;gap:32px}@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
-button:focus-visible,input:focus-visible,label:focus-within:has(input[type=radio]:focus-visible){outline:3px solid #ff6f59;outline-offset:2px}
+.in{max-width:1080px;margin:auto;padding:0 max(4vw,16px)}
+h1,h2{line-height:1.2;margin:0;display:flex;align-items:center;gap:10px}h1{font-size:22px}h2{font-size:21px;margin-bottom:16px}
+.n{font-family:Figtree,"Noto Sans KR",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}h2 .i{width:22px;height:22px}
+.two{display:grid;gap:16px}@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+button:focus-visible,input:focus-visible,label:has(input[type=radio]:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg hidden style="display:none" aria-hidden="true"><symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></symbol><symbol id="i-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0" /> <circle cx="10" cy="8" r="5" /> <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" /> <path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z" /> <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></symbol><symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M14 8H8" /> <path d="M16 12H8" /> <path d="M13 16H8" /></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol><symbol id="i-percent" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19" /> <circle cx="6.5" cy="6.5" r="2.5" /> <circle cx="17.5" cy="17.5" r="2.5" /></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /> <polyline points="16 7 22 7 22 13" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4" /> <line x1="10" x2="3" y1="4" y2="4" /> <line x1="21" x2="12" y1="12" y2="12" /> <line x1="8" x2="3" y1="12" y2="12" /> <line x1="21" x2="16" y1="20" y2="20" /> <line x1="12" x2="3" y1="20" y2="20" /> <line x1="14" x2="14" y1="2" y2="6" /> <line x1="8" x2="8" y1="10" y2="14" /> <line x1="16" x2="16" y1="18" y2="22" /></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" /></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol></svg>
 <style>
-.top{background:var(--deep);color:#fff}.top p{margin:0;color:var(--lime);font-size:14px}
-.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;margin-top:20px}
-.big .n{display:block;font-size:clamp(25px,7vw,46px);line-height:1.15}
-.big small{display:block;font-size:14px;color:var(--lime)}
+.top{padding:18px 0 16px}.top h1 span{width:40px;height:40px;border-radius:50%;background:var(--brand);display:grid;place-items:center}.top h1 .i{width:21px;height:21px}
+.hero{background:var(--dark);color:#fff;border-radius:16px;padding:clamp(22px,4vw,36px);margin-top:16px}
+.hero p{margin:0 0 4px;color:#b3b3b3;font-size:14px;display:flex;align-items:center;gap:6px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+.big .n{display:block;font-weight:800;font-size:clamp(23px,6.6vw,52px);line-height:1.15;letter-spacing:-.02em}
+#oPer{color:var(--brand)}.big small{display:block;font-size:14px;color:#b3b3b3}
+.bar{height:6px;border-radius:9px;background:#fff;margin:22px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.sp{display:flex;justify-content:space-between;font-size:14px;color:#fff}.sp span:first-child{color:var(--brand)}
 </style>
-<header class="band top"><div class="in">
-<h1>행사 정산 계산기</h1>
+<header class="top"><div class="in">
+<h1><span><svg class="i" aria-hidden="true"><use href="#i-calculator"/></svg></span>행사 정산 계산기</h1>
+<div class="hero" id="hero">
 <div class="big" aria-live="polite" aria-atomic="true">
-<div><p>작가 1인 실수령</p><span class="n" id="oPer"></span><small id="oTot"></small></div>
-<div><p>우리 세후 순수익</p><span class="n" id="oPost"></span><small id="oPre"></small></div>
+<div><p><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg>작가 1인 실수령</p><span class="n" id="oPer"></span><small id="oTot"></small></div>
+<div><p><svg class="i" aria-hidden="true"><use href="#i-trending-up"/></svg>우리 세후 순수익</p><span class="n" id="oPost"></span><small id="oPre"></small></div>
+</div>
+<div class="bar" aria-hidden="true"><i id="split"></i></div><div class="sp"><span id="sA"></span><span id="sU"></span></div>
 </div></div></header>
 <style>
-.f{margin-bottom:16px}.f>label,.f>span,legend{display:block;font-size:14px;font-weight:500;margin-bottom:5px;padding:0}
-input:not([type=radio]){width:100%;height:46px;font:500 17px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:0 12px}
+main{padding-bottom:110px}.c{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);margin-top:16px}.two .c{margin:0}.two{margin-top:16px}
+.f{margin-bottom:16px}.f>label,legend{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;margin-bottom:6px;padding:0}.f .i,legend .i{width:16px;height:16px;color:var(--sub)}
+input:not([type=radio]){width:100%;height:48px;font:500 17px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 14px;appearance:none}
+input::placeholder{color:#756d67}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 fieldset{border:0;padding:0;margin:0 0 16px}.seg{display:flex;gap:8px}
-.seg label{flex:1;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:15px;text-align:center}
-.seg input{position:absolute;opacity:0;width:1px}.seg label:has(:checked){background:var(--btn);color:var(--onbtn);border-color:var(--btn);font-weight:700}
-button{min-height:44px;font:500 15px "Noto Sans KR",sans-serif;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:0 16px;cursor:pointer}
-.q{display:flex;gap:8px;margin-top:8px}.q button{flex:1;padding:0}
-.note{font-size:14px;color:var(--sub);margin:5px 0 0}.err{color:var(--coral);font-size:14px;margin:0}
-table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+.seg label{flex:1;min-height:44px;display:grid;place-items:center;background:var(--card);border-radius:500px;cursor:pointer;font-size:15px;text-align:center;padding:0 8px}
+.seg input{position:absolute;opacity:0;width:1px}.seg label:has(:checked){background:var(--dark);color:#fff;font-weight:700}
+button{min-height:44px;font:500 15px "Noto Sans KR",sans-serif;border:0;background:var(--card);color:var(--ink);border-radius:500px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.q{display:flex;gap:8px;margin-top:8px}.q button{flex:1;padding:0}.q button[aria-pressed=true]{background:var(--brand);font-weight:700}
+.note{font-size:14px;color:var(--sub);margin:6px 0 0}.err{color:var(--err);font-size:14px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse}td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
 tr.s td{font-weight:700;border-bottom:2px solid var(--ink)}.t+.t{margin-top:30px}
-#msg{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:16px;margin:0 0 12px;font:inherit;font-size:15px;overflow-wrap:anywhere}
-.go{width:100%;background:var(--btn);color:var(--onbtn);border-color:var(--btn);font-weight:700;min-height:50px}
+#msg{white-space:pre-wrap;background:var(--field);border-radius:12px;padding:18px;margin:0 0 14px;font-size:15px;overflow-wrap:anywhere}
+.go{width:100%;background:var(--brand);font-weight:700;min-height:52px;font-size:16px}
+#dock{position:fixed;inset:auto 8px 8px;max-width:1048px;margin:auto;background:var(--dark);color:#fff;border-radius:12px;padding:10px 16px;display:flex;justify-content:space-between;gap:16px;transition:transform .2s,visibility .2s}
+#dock[data-off]{transform:translateY(130%);visibility:hidden}#dock small{display:block;font-size:13px;color:#b3b3b3}#dock .n{font-size:19px;line-height:1.25}#dPer{color:var(--brand)}#dock div:last-child{text-align:right}
 </style>
-<main class="band"><div class="in">
+<main><div class="in">
 <div class="two">
-<section>
-<h2>입력</h2>
+<section class="c">
+<h2><svg class="i" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg>입력</h2>
 <p class="note" id="sample" style="margin:-8px 0 14px">처음 보이는 금액은 예시예요. 바꾸면 바로 다시 계산돼요.</p>
-<div class="f"><label for="name">행사명 (선택)</label><input id="name" placeholder="예: 12월 송년 행사" autocomplete="off"></div>
-<div class="f"><label for="rev">총 매출, 인력·진행분 (원)</label><input id="rev" class="m" inputmode="numeric" value="1,000,000"></div>
+<div class="f"><label for="name"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg>행사명 (선택)</label><input id="name" placeholder="예: 12월 송년 행사" autocomplete="off"></div>
+<div class="f"><label for="rev"><svg class="i" aria-hidden="true"><use href="#i-banknote"/></svg>총 매출, 인력·진행분 (원)</label><input id="rev" class="m" inputmode="numeric" value="1,000,000"></div>
 <fieldset><legend>입력한 매출의 부가세</legend><div class="seg">
 <label><input type="radio" name="vat" id="vatEx" checked>별도 (공급가)</label><label><input type="radio" name="vat" id="vatIn">포함</label></div></fieldset>
 <div class="g">
-<div class="f"><label for="ratio">작가 비율 (%)</label><input id="ratio" inputmode="decimal" value="60"></div>
-<div class="f"><label for="cnt">작가 인원 (명)</label><input id="cnt" inputmode="numeric" value="2"></div></div>
+<div class="f"><label for="ratio"><svg class="i" aria-hidden="true"><use href="#i-percent"/></svg>작가 비율 (%)</label><input id="ratio" inputmode="decimal" value="60"></div>
+<div class="f"><label for="cnt"><svg class="i" aria-hidden="true"><use href="#i-users-round"/></svg>작가 인원 (명)</label><input id="cnt" inputmode="numeric" value="2"></div></div>
 <div class="q" style="margin:-6px 0 16px"><button type="button" data-r="50">50%</button><button type="button" data-r="60">60%</button><button type="button" data-r="70">70%</button></div>
-<div class="f"><label for="date">작가 지급일</label><input id="date" type="date"><p class="note" id="rateNote"></p></div>
+<div class="f"><label for="date"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg>작가 지급일</label><input id="date" type="date"><p class="note" id="rateNote"></p></div>
 <div class="g g3">
-<div class="f"><label for="kq">키트 수량</label><input id="kq" class="m" inputmode="numeric" value="0"></div>
+<div class="f"><label for="kq"><svg class="i" aria-hidden="true"><use href="#i-package"/></svg>키트 수량</label><input id="kq" class="m" inputmode="numeric" value="0"></div>
 <div class="f"><label for="kp">판매 단가</label><input id="kp" class="m" inputmode="numeric" value="0"></div>
 <div class="f"><label for="kc">원가 단가</label><input id="kc" class="m" inputmode="numeric" value="0"></div></div>
 <div class="g">
-<div class="f"><label for="ad">광고비 (원)</label><input id="ad" class="m" inputmode="numeric" value="0"></div>
-<div class="f"><label for="it">추정 종소세 (%)</label><input id="it" inputmode="decimal" value="6.6"></div></div>
+<div class="f"><label for="ad"><svg class="i" aria-hidden="true"><use href="#i-megaphone"/></svg>광고비 (원)</label><input id="ad" class="m" inputmode="numeric" value="0"></div>
+<div class="f"><label for="it"><svg class="i" aria-hidden="true"><use href="#i-landmark"/></svg>추정 종소세 (%)</label><input id="it" inputmode="decimal" value="6.6"></div></div>
 <p class="err" id="err" role="alert"></p>
-<button type="button" id="reset">처음 값으로</button>
+<button type="button" id="reset"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>처음 값으로</button>
 </section>
-<section>
-<h2>계산 내역</h2>
+<section class="c">
+<h2><svg class="i" aria-hidden="true"><use href="#i-receipt-text"/></svg>계산 내역</h2>
 <table class="t" id="t1"></table><table class="t" id="t2"></table>
 <p class="note" id="vatNote" style="margin-top:14px"></p>
 </section>
 </div>
-<section style="margin-top:40px">
-<h2>카톡 복사용 요약</h2>
+<section class="c">
+<h2><svg class="i" aria-hidden="true"><use href="#i-message-circle"/></svg>카톡 복사용 요약</h2>
 <fieldset><legend>받는 사람</legend><div class="seg"><label><input type="radio" name="to" id="toA" checked>작가에게 (수익 숨김)</label><label><input type="radio" name="to" id="toU">우리끼리 (전체)</label></div></fieldset>
 <p id="msg"></p>
-<button type="button" class="go" id="copy">복사하기</button>
+<button type="button" class="go" id="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span id="copyT">복사하기</span></button>
 </section>
 </div></main>
+<div id="dock" data-off aria-hidden="true"><div><small>작가 1인 실수령</small><span class="n" id="dPer"></span></div><div><small>우리 세후 순수익</small><span class="n" id="dPost"></span></div></div>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='settle-v1';
@@ -98,8 +112,8 @@ function calc(){
   const inc=$('vatIn').checked,sup=x=>inc?Math.round(x/1.1):x;
   const ratio=num('ratio'),n=Math.floor(num('cnt')),date=$('date').value,it=num('it');
   const bad=ratio<0||ratio>100?'작가 비율은 0~100 사이로 넣어 주세요.':n<1?'작가 인원은 1명 이상이어야 해요.':!date?'지급일을 넣어 주세요. 원천세율이 지급일로 정해져요.':'';
-  $('err').textContent=bad;
-  if(bad){for(const i of['oPer','oPost'])$(i).textContent='–';for(const i of['oTot','oPre','rateNote','vatNote','msg'])$(i).textContent='';$('t1').innerHTML=$('t2').innerHTML='';return}
+  $('err').textContent=bad;document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===ratio));
+  if(bad){for(const i of['oPer','oPost','dPer','dPost'])$(i).textContent='–';$('split').style.width=0;for(const i of['sA','sU','oTot','oPre','rateNote','vatNote','msg'])$(i).textContent='';$('t1').innerHTML=$('t2').innerHTML='';return}
   const y27=date>='2027-01-01',p=y27?2:3,rate=y27?'2.2%':'3.3%';
   const rev=sup(num('rev')),per=Math.floor(rev*ratio/100+1e-6),pool=per*n>0?Math.floor(per/n):0;
   const inT=cut(pool*p/100),loc=cut(inT/10),tax=inT+loc,net=pool-tax,paid=pool*n;
@@ -107,6 +121,8 @@ function calc(){
   const pre=fee+kit-ad,est=Math.round(Math.max(0,pre)*it/100),post=pre-est,total=rev+ks,vat=inc?num('rev')+num('kq')*num('kp')-total:Math.round(total*.1);
   $('oPer').textContent=won(net);$('oTot').textContent=`${n}명 합계 ${won(net*n)}`;
   $('oPost').textContent=won(post);$('oPre').textContent=`세전 ${won(pre)}`;
+  $('dPer').textContent=won(net);$('dPost').textContent=won(post);$('split').style.width=ratio+'%';
+  $('sA').textContent=`작가 ${Math.round(ratio*100)/100}%`;$('sU').textContent=`운영 ${Math.round((100-ratio)*100)/100}%`;
   $('rateNote').textContent=`${y27?'2027년 이후':'2026년까지'} 지급분, 원천세 ${rate} 적용`;
   const row=([a,b,s])=>`<tr${s?' class="s"':''}><td>${a}</td><td class="n">${b}</td></tr>`;
   const R=Math.round(ratio*100)/100,F=Math.round((100-ratio)*100)/100,I=Math.round(it*100)/100;
@@ -127,7 +143,8 @@ document.addEventListener('input',e=>{if(e.target.classList.contains('m'))comma(
 document.addEventListener('click',e=>{const r=e.target.dataset?.r;if(r){$('ratio').value=r;$('ratio').dispatchEvent(new Event('input',{bubbles:true}))}});
 $('reset').onclick=()=>{ids.forEach(i=>$(i).value=def[i]);$('vatEx').checked=$('toA').checked=true;calc();save()};
 $('copy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText($('msg').textContent)}catch(e){ok=0;getSelection().selectAllChildren($('msg'))}
-  $('copy').textContent=ok?'복사했어요':'글을 선택했어요. 길게 눌러 복사해 주세요';setTimeout(()=>$('copy').textContent='복사하기',2500)};
+  $('copyT').textContent=ok?'복사했어요':'글을 선택했어요. 길게 눌러 복사해 주세요';setTimeout(()=>$('copyT').textContent='복사하기',2500)};
+new IntersectionObserver(e=>$('dock').toggleAttribute('data-off',e[0].isIntersecting)).observe($('hero'));
 calc();
 }
 </script>
